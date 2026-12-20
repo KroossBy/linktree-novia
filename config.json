@@ -1,0 +1,16 @@
+{
+  "name": "Su Nombre",
+  "bio": "Hola ✨ aquí están todas mis redes",
+  "photo": "",
+  "theme": {
+    "bg": "#f7f2ef",
+    "accent": "#e0607e",
+    "text": "#2a2228",
+    "buttons": "cristal"
+  },
+  "effect": "3d",
+  "links": [
+    { "type": "instagram", "label": "Instagram", "value": "@usuario", "enabled": true },
+    { "type": "tiktok", "label": "TikTok", "value": "@usuario", "enabled": false }
+  ]
+}

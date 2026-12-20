@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Editar mi página</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<style>
+  :root { --a: #e0607e; --fondo: #f6f4f2; --tarjeta: #fff; --linea: #e8e3df; --texto: #241f22; --suave: #847a80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); -webkit-font-smoothing: antialiased; }
+  .marco { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1100px; margin: 0 auto; gap: 28px; padding: 20px 16px 120px; }
+  @media (min-width: 900px) { .marco { grid-template-columns: minmax(0, 1fr) 390px; } .boton-previa { display: none !important; } }
+  header h1 { font-size: 26px; margin: 8px 0 4px; letter-spacing: -.02em; }
+  header p { margin: 0 0 8px; color: var(--suave); font-size: 15px; }
+
+  section { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 20px; padding: 18px; margin-top: 16px; }
+  section h2 { font-size: 17px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  label.campo { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin: 12px 0 6px; }
+  input[type=text], input[type=password], input[type=url], textarea, select {
+    width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--linea); background: #fbfaf9; color: var(--texto); -webkit-appearance: none; appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, #999 50%), linear-gradient(135deg, #999 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--a); outline-offset: 1px; border-color: transparent; }
+  textarea { min-height: 80px; resize: vertical; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 600; font-size: 15px; background: #f0ebe8; color: var(--texto); }
+  .btn:active { transform: scale(.97); }
+  .btn.principal { background: var(--a); color: #fff; }
+  .btn.peligro { background: transparent; color: #c0392b; }
+  .ayuda { font-size: 13px; color: var(--suave); line-height: 1.45; margin: 6px 0 0; }
+  .ayuda a { color: var(--a); }
+
+  /* Foto */
+  .foto-fila { display: flex; align-items: center; gap: 16px; }
+  .foto-mini { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: #f0ebe8; flex: none; display: grid; place-items: center; font-size: 26px; color: var(--suave); overflow: hidden; }
+  .foto-mini img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Paletas y opciones */
+  .paletas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .paleta { width: 46px; height: 46px; border-radius: 14px; border: 2px solid transparent; padding: 0; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .paleta span { position: absolute; right: 6px; bottom: 6px; width: 16px; height: 16px; border-radius: 50%; }
+  .paleta.activa { border-color: var(--texto); }
+  .colores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .color { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); background: #fbfaf9; border: 1px solid var(--linea); border-radius: 12px; padding: 10px 6px; }
+  .color input { width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; }
+  .color input::-webkit-color-swatch-wrapper { padding: 0; } .color input::-webkit-color-swatch { border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+  .opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opcion input { position: absolute; opacity: 0; pointer-events: none; }
+  .opcion span { display: block; text-align: center; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--linea); background: #fbfaf9; font-size: 14px; font-weight: 600; }
+  .opcion input:checked + span { border-color: var(--a); background: color-mix(in srgb, var(--a) 12%, white); color: var(--a); }
+  .opcion input:focus-visible + span { outline: 2px solid var(--a); }
+
+  /* Enlaces */
+  .enlace { border: 1px solid var(--linea); border-radius: 16px; padding: 12px; margin-bottom: 12px; background: #fbfaf9; }
+  .enlace.apagado { opacity: .55; }
+  .enlace-cabeza { display: flex; align-items: center; gap: 8px; }
+  .enlace-cabeza select { flex: 1; }
+  .icono-mini { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--a) 14%, white); color: var(--a); }
+  .icono-mini svg { width: 22px; height: 22px; }
+  .enlace-cuerpo { display: grid; gap: 8px; margin-top: 8px; }
+  .enlace-pie { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .enlace-pie .btn { padding: 8px 12px; font-size: 14px; }
+  .enlace-pie .esp { flex: 1; }
+  .aviso { color: #c0392b; font-size: 13px; }
+  .interruptor { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .interruptor input { width: 44px; height: 26px; appearance: none; -webkit-appearance: none; background: #ddd; border-radius: 20px; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+  .interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .interruptor input:checked { background: #34c759; } .interruptor input:checked::after { transform: translateX(18px); }
+
+  /* Vista previa */
+  .previa { position: sticky; top: 20px; align-self: start; }
+  .movil { width: 100%; aspect-ratio: 9 / 18.5; max-height: calc(100vh - 60px); border-radius: 40px; border: 10px solid #1d1b1c; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -30px rgba(0,0,0,.4); }
+  .movil iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .previa p { text-align: center; color: var(--suave); font-size: 13px; }
+  @media (max-width: 899px) {
+    .previa { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(20,18,19,.75); padding: 20px; top: 0; }
+    .previa.abierta { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .previa .movil { max-width: 380px; height: calc(100vh - 110px); aspect-ratio: auto; }
+    .previa p { color: #fff; }
+  }
+
+  /* Barra inferior */
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .barra-dentro { max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .barra .estado { flex: 1; font-size: 14px; color: var(--suave); line-height: 1.3; }
+  .barra .estado.ok { color: #1e8e4a; } .barra .estado.error { color: #c0392b; }
+  .barra .principal { padding: 14px 22px; font-size: 16px; }
+  .conectado { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: #e6f6ec; color: #1e8e4a; }
+  .desconectado { background: #fdeceb; color: #c0392b; }
+  details summary { cursor: pointer; list-style: none; } details summary::-webkit-details-marker { display: none; }
+</style>
+</head>
+<body>
+<div class="marco">
+  <div>
+    <header>
+      <h1>Editar mi página ✨</h1>
+      <p>Cambia lo que quieras. Cuando esté listo, pulsa <b>Publicar</b>.</p>
+    </header>
+
+    <section>
+      <details id="conexion">
+        <summary><h2>🔑 Llave para publicar <span id="estadoLlave" class="conectado desconectado">sin llave</span></h2></summary>
+        <label class="campo" for="token">Llave (te la da tu novio, solo se pega una vez)</label>
+        <input type="password" id="token" autocomplete="off" placeholder="github_pat_...">
+        <p class="ayuda">Se guarda solo en este móvil o en este ordenador. No la compartas con nadie.</p>
+        <details style="margin-top:10px">
+          <summary class="ayuda">⚙️ Avanzado: repositorio</summary>
+          <label class="campo" for="repo">Repositorio (usuario/nombre)</label>
+          <input type="text" id="repo" placeholder="usuario/repositorio" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <p class="ayuda">Normalmente se rellena solo.</p>
+        </details>
+        <div style="display:flex; gap:8px; margin-top:12px">
+          <button class="btn" id="probarLlave" type="button">Comprobar llave</button>
+          <button class="btn peligro" id="borrarLlave" type="button">Quitar llave</button>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2>👤 Tú</h2>
+      <div class="foto-fila">
+        <div class="foto-mini" id="fotoMini">📷</div>
+        <div>
+          <label class="btn" for="archivoFoto" style="display:inline-block">Cambiar foto</label>
+          <input type="file" id="archivoFoto" accept="image/*" hidden>
+          <button class="btn peligro" id="quitarFoto" type="button">Quitar</button>
+        </div>
+      </div>
+      <label class="campo" for="nombre">Nombre</label>
+      <input type="text" id="nombre" maxlength="60">
+      <label class="campo" for="bio">Bio (frase corta)</label>
+      <textarea id="bio" maxlength="240"></textarea>
+    </section>
+
+    <section>
+      <h2>🎨 Estilo</h2>
+      <label class="campo">Paletas rápidas</label>
+      <div class="paletas" id="paletas"></div>
+      <label class="campo">O elige cada color</label>
+      <div class="colores">
+        <label class="color"><input type="color" id="cFondo">Fondo</label>
+        <label class="color"><input type="color" id="cAcento">Acento</label>
+        <label class="color"><input type="color" id="cTexto">Texto</label>
+      </div>
+      <label class="campo">Botones</label>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="botones" value="cristal"><span>Cristal</span></label>
+        <label class="opcion"><input type="radio" name="botones" value="solido"><span>Relleno</span></label>
+        <label class="opcion"><input type="radio" name="botones" value="borde"><span>Borde</span></label>
+      </div>
+      <label class="campo">Efecto</label>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="efecto" value="3d"><span>3D</span></label>
+        <label class="opcion"><input type="radio" name="efecto" value="2d"><span>2D suave</span></label>
+        <label class="opcion"><input type="radio" name="efecto" value="ninguno"><span>Ninguno</span></label>
+      </div>
+      <p class="ayuda">3D: los botones se inclinan al pasar el dedo. 2D: los iconos flotan suavemente.</p>
+    </section>
+
+    <section>
+      <h2>🔗 Enlaces</h2>
+      <div id="listaEnlaces"></div>
+      <button class="btn" id="anadir" type="button" style="width:100%">＋ Añadir enlace</button>
+    </section>
+
+    <section>
+      <h2>🧰 Otros</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" id="descartar" type="button">Deshacer cambios sin publicar</button>
+        <button class="btn" id="copia" type="button">Descargar copia</button>
+        <a class="btn" id="verPagina" href="./" target="_blank" style="text-decoration:none">Ver mi página ↗</a>
+      </div>
+    </section>
+  </div>
+
+  <aside class="previa" id="previa">
+    <div class="movil"><iframe id="marcoPrevia" src="index.html?previa" title="Vista previa"></iframe></div>
+    <p>Vista previa (aún no publicada)</p>
+    <button class="btn boton-previa" id="cerrarPrevia" type="button">Cerrar</button>
+  </aside>
+</div>
+
+<div class="barra">
+  <div class="barra-dentro">
+    <div class="estado" id="estado">Cargando…</div>
+    <button class="btn boton-previa" id="abrirPrevia" type="button">👁 Ver</button>
+    <button class="btn principal" id="publicar" type="button">Publicar</button>
+  </div>
+</div>
+
+<script src="comun.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const API = 'https://api.github.com';
+const PALETAS = [
+  { n: 'Rosa',    bg: '#f7f2ef', accent: '#e0607e', text: '#2a2228' },
+  { n: 'Lavanda', bg: '#f3f1fa', accent: '#8a6fe8', text: '#26223a' },
+  { n: 'Menta',   bg: '#eff7f3', accent: '#2fa877', text: '#1c2b25' },
+  { n: 'Arena',   bg: '#f6f0e6', accent: '#c4834a', text: '#2e261d' },
+  { n: 'Cielo',   bg: '#eef4fb', accent: '#3b82d6', text: '#1b2533' },
+  { n: 'Noche',   bg: '#16141a', accent: '#ff7aa8', text: '#f4eef2' },
+  { n: 'Negro',   bg: '#0e0e0e', accent: '#ffffff', text: '#f5f5f5' }
+];
+
+let cfg = completar(null);
+let fotoNueva = null;      // foto elegida pero aún no publicada (data URL JPEG)
+let original = '';         // config publicada, para saber si hay cambios
+
+/* ---------- Llave y repositorio ---------- */
+function repoPorDefecto() {
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) {
+    const usuario = h.replace('.github.io', '');
+    const primero = location.pathname.split('/').filter(Boolean)[0];
+    const repo = primero && !primero.includes('.') ? primero : h;
+    return usuario + '/' + repo;
+  }
+  return '';
+}
+const llave = () => localStorage.getItem('lt_token') || '';
+const repo = () => (localStorage.getItem('lt_repo') || repoPorDefecto()).trim();
+
+function pedir(ruta, opciones = {}) {
+  return fetch(API + '/repos/' + repo() + ruta, Object.assign({}, opciones, {
+    headers: Object.assign({ 'Authorization': 'Bearer ' + llave(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opciones.headers || {})
+  }));
+}
+
+function mensajeError(status) {
+  if (status === 401) return 'La llave no es válida o ha caducado. Pide una nueva.';
+  if (status === 403) return 'La llave no tiene permiso para guardar en esta página.';
+  if (status === 404) return 'No encuentro la página en GitHub. Revisa la llave o el repositorio.';
+  if (status === 409 || status === 422) return 'Hubo un choque al guardar. Vuelve a pulsar Publicar.';
+  return 'No se pudo publicar (error ' + status + '). Revisa la conexión e inténtalo otra vez.';
+}
+
+async function comprobarLlave(silencioso) {
+  const e = $('estadoLlave');
+  if (!llave() || !repo()) { e.textContent = 'sin llave'; e.className = 'conectado desconectado'; return false; }
+  try {
+    const r = await pedir('');
+    const datos = r.ok ? await r.json() : null;
+    const puede = datos && datos.permissions && datos.permissions.push;
+    e.textContent = puede ? 'lista ✓' : 'no válida';
+    e.className = 'conectado' + (puede ? '' : ' desconectado');
+    if (!silencioso && !puede) estado(r.ok ? mensajeError(403) : mensajeError(r.status), 'error');
+    if (!silencioso && puede) estado('La llave funciona ✓', 'ok');
+    return !!puede;
+  } catch (err) {
+    e.textContent = 'sin conexión'; e.className = 'conectado desconectado';
+    return false;
+  }
+}
+
+$('token').addEventListener('change', () => { localStorage.setItem('lt_token', $('token').value.trim()); comprobarLlave(); });
+$('repo').addEventListener('change', () => { localStorage.setItem('lt_repo', $('repo').value.trim()); comprobarLlave(); });
+$('probarLlave').onclick = () => { localStorage.setItem('lt_token', $('token').value.trim()); comprobarLlave(); };
+$('borrarLlave').onclick = () => { localStorage.removeItem('lt_token'); $('token').value = ''; comprobarLlave(true); };
+
+/* ---------- Estado y vista previa ---------- */
+function estado(texto, tipo) { const e = $('estado'); e.textContent = texto; e.className = 'estado ' + (tipo || ''); }
+
+function hayCambios() { return fotoNueva !== null || JSON.stringify(cfg) !== original; }
+
+let temporizador;
+function cambio() {
+  localStorage.setItem('lt_borrador', JSON.stringify({ cfg, fotoNueva }));
+  enviarPrevia();
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => estado(hayCambios() ? 'Tienes cambios sin publicar' : 'Todo publicado ✓', hayCambios() ? '' : 'ok'), 150);
+}
+
+function enviarPrevia() {
+  const vista = JSON.parse(JSON.stringify(cfg));
+  if (fotoNueva) vista.photo = fotoNueva;
+  $('marcoPrevia').contentWindow.postMessage({ tipo: 'vista-previa', config: vista }, '*');
+}
+$('marcoPrevia').addEventListener('load', enviarPrevia);
+$('abrirPrevia').onclick = () => { $('previa').classList.add('abierta'); enviarPrevia(); };
+$('cerrarPrevia').onclick = () => $('previa').classList.remove('abierta');
+
+/* ---------- Rellenar el formulario ---------- */
+function pintarFormulario() {
+  $('nombre').value = cfg.name;
+  $('bio').value = cfg.bio;
+  $('cFondo').value = cfg.theme.bg; $('cAcento').value = cfg.theme.accent; $('cTexto').value = cfg.theme.text;
+  document.querySelectorAll('input[name=botones]').forEach(r => r.checked = r.value === cfg.theme.buttons);
+  document.querySelectorAll('input[name=efecto]').forEach(r => r.checked = r.value === cfg.effect);
+  pintarFoto(); pintarPaletas(); pintarEnlaces();
+}
+
+function pintarFoto() {
+  const src = fotoNueva || cfg.photo;
+  $('fotoMini').innerHTML = src ? '' : '📷';
+  if (src) { const i = new Image(); i.src = src; i.alt = ''; $('fotoMini').appendChild(i); }
+}
+
+function pintarPaletas() {
+  const caja = $('paletas'); caja.innerHTML = '';
+  PALETAS.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'paleta'; b.title = p.n; b.setAttribute('aria-label', 'Paleta ' + p.n);
+    b.style.background = p.bg;
+    b.innerHTML = '<span style="background:' + p.accent + '"></span>';
+    if (p.bg === cfg.theme.bg && p.accent === cfg.theme.accent) b.classList.add('activa');
+    b.onclick = () => { Object.assign(cfg.theme, { bg: p.bg, accent: p.accent, text: p.text }); pintarFormulario(); cambio(); };
+    caja.appendChild(b);
+  });
+}
+
+function pintarEnlaces() {
+  const caja = $('listaEnlaces'); caja.innerHTML = '';
+  if (!cfg.links.length) caja.innerHTML = '<p class="ayuda" style="margin-bottom:12px">Aún no hay enlaces. Pulsa “Añadir enlace”.</p>';
+  cfg.links.forEach((l, i) => {
+    const d = document.createElement('div');
+    d.className = 'enlace' + (l.enabled === false ? ' apagado' : '');
+    const opciones = Object.keys(TIPOS).map(k => '<option value="' + k + '"' + (k === l.type ? ' selected' : '') + '>' + TIPOS[k].nombre + '</option>').join('');
+    d.innerHTML =
+      '<div class="enlace-cabeza"><div class="icono-mini">' + icono(l.type) + '</div><select aria-label="Tipo de enlace">' + opciones + '</select></div>' +
+      '<div class="enlace-cuerpo">' +
+        '<input type="text" class="valor" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Usuario o enlace">' +
+        '<input type="text" class="etiqueta" maxlength="50" aria-label="Texto del botón" placeholder="Texto del botón">' +
+        '<div class="aviso" hidden></div>' +
+      '</div>' +
+      '<div class="enlace-pie">' +
+        '<label class="interruptor"><input type="checkbox" class="activo"> Visible</label><span class="esp"></span>' +
+        '<button class="btn subir" type="button" aria-label="Subir">↑</button>' +
+        '<button class="btn bajar" type="button" aria-label="Bajar">↓</button>' +
+        '<button class="btn peligro borrar" type="button">Borrar</button>' +
+      '</div>';
+    const valor = d.querySelector('.valor'), etiqueta = d.querySelector('.etiqueta'), aviso = d.querySelector('.aviso');
+    valor.value = l.value || ''; valor.placeholder = (TIPOS[l.type] || TIPOS.enlace).pista;
+    etiqueta.value = l.label || '';
+    d.querySelector('.activo').checked = l.enabled !== false;
+    const revisar = () => {
+      const mal = l.value && !direccion(l);
+      aviso.hidden = !mal;
+      aviso.textContent = mal ? 'Esto no parece válido. Ejemplo: ' + (TIPOS[l.type] || TIPOS.enlace).pista : '';
+    };
+    revisar();
+    d.querySelector('select').onchange = e => {
+      const viejoNombre = (TIPOS[l.type] || {}).nombre;
+      l.type = e.target.value;
+      if (!l.label || l.label === viejoNombre) l.label = TIPOS[l.type].nombre;
+      pintarEnlaces(); cambio();
+    };
+    valor.oninput = () => { l.value = valor.value; revisar(); cambio(); };
+    etiqueta.oninput = () => { l.label = etiqueta.value; cambio(); };
+    d.querySelector('.activo').onchange = e => { l.enabled = e.target.checked; d.classList.toggle('apagado', !l.enabled); cambio(); };
+    d.querySelector('.subir').onclick = () => { if (i > 0) { cfg.links.splice(i - 1, 0, cfg.links.splice(i, 1)[0]); pintarEnlaces(); cambio(); } };
+    d.querySelector('.bajar').onclick = () => { if (i < cfg.links.length - 1) { cfg.links.splice(i + 1, 0, cfg.links.splice(i, 1)[0]); pintarEnlaces(); cambio(); } };
+    d.querySelector('.borrar').onclick = () => { if (confirm('¿Borrar el enlace “' + (l.label || TIPOS[l.type].nombre) + '”?')) { cfg.links.splice(i, 1); pintarEnlaces(); cambio(); } };
+    caja.appendChild(d);
+  });
+}
+
+/* ---------- Eventos del formulario ---------- */
+$('nombre').oninput = e => { cfg.name = e.target.value; cambio(); };
+$('bio').oninput = e => { cfg.bio = e.target.value; cambio(); };
+[['cFondo', 'bg'], ['cAcento', 'accent'], ['cTexto', 'text']].forEach(([id, k]) => $(id).addEventListener('input', e => { cfg.theme[k] = e.target.value; pintarPaletas(); cambio(); }));
+document.querySelectorAll('input[name=botones]').forEach(r => r.onchange = () => { cfg.theme.buttons = r.value; cambio(); });
+document.querySelectorAll('input[name=efecto]').forEach(r => r.onchange = () => { cfg.effect = r.value; cambio(); });
+$('anadir').onclick = () => {
+  const usado = cfg.links.map(l => l.type);
+  const tipo = usado.includes('instagram') ? 'enlace' : 'instagram';
+  cfg.links.push({ type: tipo, label: TIPOS[tipo].nombre, value: '', enabled: true });
+  pintarEnlaces(); cambio();
+  const v = $('listaEnlaces').querySelectorAll('.valor'); v[v.length - 1].focus();
+};
+
+// Foto: se reduce a 600 px y se convierte a JPEG antes de subirla
+$('archivoFoto').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const lado = Math.min(img.width, img.height), t = Math.min(600, lado);
+      const c = document.createElement('canvas'); c.width = c.height = t;
+      c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, t, t);
+      fotoNueva = c.toDataURL('image/jpeg', 0.86);
+      pintarFoto(); cambio();
+    };
+    img.onerror = () => estado('Esa imagen no se pudo abrir. Prueba con otra (JPG o PNG).', 'error');
+    img.src = lector.result;
+  };
+  lector.readAsDataURL(f);
+  e.target.value = '';
+};
+$('quitarFoto').onclick = () => { fotoNueva = null; cfg.photo = ''; pintarFoto(); cambio(); };
+
+$('descartar').onclick = () => {
+  if (!confirm('¿Deshacer todos los cambios que aún no has publicado?')) return;
+  localStorage.removeItem('lt_borrador');
+  cfg = completar(JSON.parse(original)); fotoNueva = null;
+  pintarFormulario(); cambio();
+};
+$('copia').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }));
+  a.download = 'config.json'; a.click();
+};
+
+/* ---------- Publicar ---------- */
+function aBase64(texto) {
+  const bytes = new TextEncoder().encode(texto);
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+
+async function guardarArchivo(ruta, base64, mensaje) {
+  let sha;
+  const r0 = await pedir('/contents/' + ruta);
+  if (r0.ok) sha = (await r0.json()).sha;
+  else if (r0.status !== 404) throw r0.status;
+  const r = await pedir('/contents/' + ruta, { method: 'PUT', body: JSON.stringify({ message: mensaje, content: base64, sha }) });
+  if (!r.ok) throw r.status;
+}
+
+$('publicar').onclick = async () => {
+  if (!llave()) { $('conexion').open = true; $('token').focus(); estado('Primero pega tu llave para publicar.', 'error'); return; }
+  if (!repo()) { $('conexion').open = true; estado('Falta el repositorio (en Avanzado).', 'error'); return; }
+  if (!hayCambios()) { estado('No hay cambios que publicar.', 'ok'); return; }
+  const malo = cfg.links.find(l => l.enabled !== false && !direccion(l));
+  if (malo) { estado('Revisa el enlace “' + (malo.label || TIPOS[malo.type].nombre) + '”: está vacío o mal escrito.', 'error'); return; }
+  const boton = $('publicar'); boton.disabled = true; boton.textContent = 'Publicando…';
+  try {
+    const nuevo = JSON.parse(JSON.stringify(cfg));
+    if (fotoNueva) {
+      estado('Subiendo la foto…');
+      await guardarArchivo('foto.jpg', fotoNueva.split(',')[1], 'Nueva foto de perfil');
+      nuevo.photo = 'foto.jpg?v=' + Date.now();
+    }
+    estado('Guardando…');
+    await guardarArchivo('config.json', aBase64(JSON.stringify(nuevo, null, 2) + '\n'), 'Actualizar página desde el editor');
+    cfg = nuevo; fotoNueva = null; original = JSON.stringify(cfg);
+    localStorage.removeItem('lt_borrador');
+    pintarFormulario(); enviarPrevia();
+    estado('¡Publicado! ✓ En 1 o 2 minutos se verá en tu página.', 'ok');
+  } catch (status) {
+    estado(typeof status === 'number' ? mensajeError(status) : 'Sin conexión a internet. Inténtalo otra vez.', 'error');
+  } finally {
+    boton.disabled = false; boton.textContent = 'Publicar';
+  }
+};
+
+addEventListener('beforeunload', e => { if (hayCambios()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Arranque ---------- */
+async function cargarPublicado() {
+  // Con llave: se lee directamente de GitHub (lo más reciente). Sin llave: de la propia página.
+  if (llave() && repo()) {
+    try {
+      const r = await pedir('/contents/config.json', { headers: { 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  const r = await fetch('config.json?t=' + Date.now(), { cache: 'no-store' });
+  return r.json();
+}
+
+(async () => {
+  $('token').value = llave();
+  $('repo').value = repo();
+  if (!llave()) $('conexion').open = true;
+  comprobarLlave(true);
+  let publicado;
+  try { publicado = completar(await cargarPublicado()); }
+  catch (e) { publicado = completar(null); }
+  original = JSON.stringify(publicado);
+  cfg = publicado;
+  const borrador = localStorage.getItem('lt_borrador');
+  if (borrador) {
+    try { const b = JSON.parse(borrador); cfg = completar(b.cfg); fotoNueva = b.fotoNueva || null; } catch (e) {}
+  }
+  pintarFormulario();
+  cambio();
+})();
+</script>
+</body>
+</html>
