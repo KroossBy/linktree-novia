@@ -232,7 +232,7 @@ function pedir(ruta, opciones = {}) {
 
 function mensajeError(status) {
   if (status === 401) return 'La llave no es válida o ha caducado. Pide una nueva.';
-  if (status === 403) return 'La llave no tiene permiso para guardar en esta página.';
+  if (status === 403) return 'La llave puede leer pero no guardar. En GitHub, edita la llave y pon Contents en “Read and write”.';
   if (status === 404) return 'No encuentro la página en GitHub. Revisa la llave o el repositorio.';
   if (status === 409 || status === 422) return 'Hubo un choque al guardar. Vuelve a pulsar Publicar.';
   return 'No se pudo publicar (error ' + status + '). Revisa la conexión e inténtalo otra vez.';
@@ -243,11 +243,17 @@ async function comprobarLlave(silencioso) {
   if (!llave() || !repo()) { e.textContent = 'sin llave'; e.className = 'conectado desconectado'; return false; }
   try {
     const r = await pedir('');
-    const datos = r.ok ? await r.json() : null;
-    const puede = datos && datos.permissions && datos.permissions.push;
+    let puede = false, error = r.status;
+    if (r.ok) {
+      // Prueba de escritura sin cambiar nada: se manda un "sha" falso a propósito.
+      // Si la llave puede guardar, GitHub responde 409/422 (choque); si no, 403/404.
+      const p = await pedir('/contents/config.json', { method: 'PUT', body: JSON.stringify({ message: 'prueba de llave', content: aBase64('{}'), sha: '0'.repeat(40) }) });
+      puede = p.status === 409 || p.status === 422;
+      error = p.status === 404 ? 403 : p.status;
+    }
     e.textContent = puede ? 'lista ✓' : 'no válida';
     e.className = 'conectado' + (puede ? '' : ' desconectado');
-    if (!silencioso && !puede) estado(r.ok ? mensajeError(403) : mensajeError(r.status), 'error');
+    if (!silencioso && !puede) estado(mensajeError(error), 'error');
     if (!silencioso && puede) estado('La llave funciona ✓', 'ok');
     return !!puede;
   } catch (err) {
